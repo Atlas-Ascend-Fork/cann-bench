@@ -10,6 +10,7 @@ entry is broadcast (most ops use a single dtype across all inputs).
 value_range is one of:
   - [low, high]         -> applies to ALL inputs
   - [[lo,hi], [lo,hi]]  -> per-input
+  - [unique, lo, hi]    -> distinct integers in the inclusive range
   - [-inf, inf]         -> uniform with random sign + occasional ±inf
   - [nan, nan]          -> all NaN
   - [0, 0]              -> zeros
@@ -21,6 +22,8 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 
 import torch
 
+from kernel_eval.data.data_generator import DataGenerator
+from kernel_eval.utils.dtype_mapper import torch_dtype_to_str
 
 _DTYPE_MAP = {
     "float16": torch.float16, "fp16": torch.float16,
@@ -51,10 +54,10 @@ def _is_shape_list(x: Any) -> bool:
 
 
 def _coerce_range(r: Any) -> Tuple[float, float, str]:
-    """Parse a [low, high] entry into (lo, hi, mode).
-
-    mode is one of: 'normal', 'inf', 'nan', 'zero'.
-    """
+    """Parse an ordinary or unique range into (lo, hi, mode)."""
+    if isinstance(r, list) and len(r) == 3 and r[0] == "unique":
+        _, lo, hi = r
+        return lo, hi, "unique"
     if not (isinstance(r, list) and len(r) == 2):
         raise ValueError(f"bad value_range: {r}")
     lo, hi = r
@@ -88,6 +91,8 @@ def _resolve_value_ranges(value_range: Any, num_inputs: int):
         # Optional input placeholder
         if r is None:
             return None
+        if isinstance(r, list) and r and r[0] == "unique":
+            return _coerce_range(r)
         # 2-element list whose entries are NOT lists → flat range
         if (isinstance(r, list) and len(r) == 2
                 and not any(isinstance(v, list) for v in r)):
@@ -135,6 +140,10 @@ def _resolve_dtypes(dtype: Any, num_inputs: int):
 
 def _make_one(shape: List[int], dt: torch.dtype, lo: float, hi: float, mode: str,
               gen: torch.Generator) -> torch.Tensor:
+    if mode == "unique":
+        return DataGenerator().generate_input_tensor(
+            shape, torch_dtype_to_str(dt), ["unique", lo, hi], generator=gen
+        )
     if mode == "nan":
         out = torch.full(shape, float("nan"), dtype=torch.float32)
     elif mode == "inf":

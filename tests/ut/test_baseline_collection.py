@@ -163,6 +163,22 @@ class TestInputsPy:
         )
         assert len(inputs) == 2
 
+    def test_build_inputs_scatter_unique_indices(self):
+        args = (
+            [[16], [8], [8]],
+            ["float16", "int32", "float16"],
+            [[-1, 1], ["unique", 3, 10], [-1, 1]],
+            1,
+        )
+        data, indices, updates = bench_inputs.build_inputs(*args, op_key="level2/scatter")
+        assert data.shape == (16,)
+        assert updates.shape == (8,)
+        assert indices.dtype == torch.int32
+        assert sorted(indices.tolist()) == list(range(3, 11))
+        assert torch.equal(
+            indices, bench_inputs.build_inputs(*args, op_key="level2/scatter")[1]
+        )
+
     def test_build_inputs_deterministic_seed(self):
         """相同 case_id 应产生相同输入"""
         inputs1 = bench_inputs.build_inputs(
