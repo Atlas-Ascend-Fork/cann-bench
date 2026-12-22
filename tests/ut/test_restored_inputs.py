@@ -1,16 +1,23 @@
 #!/usr/bin/python3
 # coding=utf-8
 # Copyright (c) 2026 Huawei Technologies Co., Ltd.
-# Licensed under the CANN Open Software License Agreement Version 2.0.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+
 """State restoration, real invocation ownership and fail-closed control tests."""
 import csv
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import torch
 
 from kernel_eval.config import Config
 from kernel_eval.base.perf_strategy import ProfFileLocations
+from kernel_eval.eval.op_runner import OpRunner
 from kernel_eval.eval.perf_eval import PerfEvaluator
 from kernel_eval.eval.restored_inputs import RestoredCall, PerfIntegrityError, clone_call_inputs
 from kernel_eval.security.torch_op_guard import _pause_state
@@ -54,14 +61,15 @@ def test_cyclic_container_rejected():
         clone_call_inputs((x,), {})
 
 
-def mock_evaluator(tmp_path):
-    config = Config(perf_restore_inputs=True, reports_dir=str(tmp_path))
+def mock_evaluator(tmp_path, *, restore_inputs=True):
+    config = Config(perf_restore_inputs=restore_inputs, reports_dir=str(tmp_path))
     evaluator = PerfEvaluator(config, freq_boost=False, archive_prof=False)
     evaluator._synchronize_profile_step = lambda: None
     windows = []
     def profile(fn, directory, warmup, repeat, **kwargs):
         assert warmup == 0 and repeat == 1
-        assert kwargs == {'run_preflight': False, 'condition_steps': False}
+        expected_options = {'run_preflight': False, 'condition_steps': False} if restore_inputs else {}
+        assert kwargs == expected_options
         windows.append('enter')
         fn()
         windows.append('exit')
@@ -70,7 +78,10 @@ def mock_evaluator(tmp_path):
             writer = csv.DictWriter(stream, fieldnames=['Name', 'Type', 'Duration(us)', 'Task ID'])
             writer.writeheader()
             # Repeated launches must be summed; candidate names must not be filtered.
-            for task, name, duration in [(1, 'same', 2), (2, 'same', 3), (3, 'CannBenchCopy', 5), (4, 'CannBenchWarmup', 7)]:
+            rows = [(1, 'same', 2)]
+            if restore_inputs:
+                rows.extend([(2, 'same', 3), (3, 'CannBenchCopy', 5), (4, 'CannBenchWarmup', 7)])
+            for task, name, duration in rows:
                 writer.writerow({'Name': name, 'Type': name, 'Duration(us)': duration, 'Task ID': task})
         (Path(directory) / 'api_statistic.csv').write_text('API Name,Count\naclrtLaunchKernel,4\n')
     evaluator._profile = profile
@@ -78,6 +89,37 @@ def mock_evaluator(tmp_path):
         csv_path=str(Path(p) / 'kernel_details.csv'),
         api_statistic_path=str(Path(p) / 'api_statistic.csv'))
     return evaluator, windows
+
+
+@pytest.mark.parametrize("restore_inputs", [True, False])
+def test_per_case_profiler_preserves_operator_keywords(tmp_path, restore_inputs):
+    evaluator, _ = mock_evaluator(tmp_path, restore_inputs=restore_inputs)
+    evaluator.warmup = 0
+    evaluator.repeat = 1
+    runner = OpRunner(SimpleNamespace(is_npu_mode=lambda: True), evaluator)
+    tensor = torch.tensor([2.0, 3.0])
+    options = {
+        "case_id": 3,
+        "func": 4,
+        "warmup": 5,
+        "repeat": 6,
+        "inputs": 7,
+        "use_input_pool": 8,
+        "input_factory": 9,
+        "validator": 10,
+    }
+
+    def candidate(self, **kwargs):
+        torch.testing.assert_close(self, tensor)
+        assert kwargs == options
+        return self + kwargs["warmup"]
+
+    params = {"self": tensor, **options}
+    result = runner.run(candidate, params, "case_1", [tensor], to_device=False, enable_profiler=True)
+
+    assert result.success, result.error
+    assert result.perf_result.is_success(), result.perf_result.error_msg
+    torch.testing.assert_close(result.outputs, torch.tensor([7.0, 8.0]))
 
 
 def test_real_measured_output_checked_outside_windows_and_each_input_restored(tmp_path):

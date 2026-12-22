@@ -295,12 +295,12 @@ class OpRunner:
             if use_profiler:
                 # 仅性能阶段启用输入地址轮换（防 data_ptr 缓存作弊）；精度阶段走下方非 profiler 分支，不启用。
                 rotate_inputs = getattr(self.perf_evaluator.config, 'perf_rotate_inputs', True)
-                outputs, perf_result = self.perf_evaluator.run_profiled(
-                    case_id, func, use_input_pool=rotate_inputs,
-                    input_factory=input_factory, validator=validator, **updated_params)
+                outputs, perf_result = self.perf_evaluator.run_profiled_call(
+                    case_id, func, (), updated_params, use_input_pool=rotate_inputs,
+                    input_factory=input_factory, validator=validator)
                 self.perf_evaluator.wait_all()
                 elapsed_us = perf_result.elapsed_us
-                # profiler 路径：异常被 run_profiled 捕获存在 error_msg 中，outputs 为 None
+                # 逐用例测速失败时，从 perf_result 读取算子错误。
                 if outputs is None and perf_result.error_msg:
                     error_msg = f"算子执行失败: {perf_result.error_msg}"
                     # 如果有 traceback，追加到错误信息中

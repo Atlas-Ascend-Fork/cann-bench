@@ -1,5 +1,9 @@
 # Copyright (c) 2026 Huawei Technologies Co., Ltd.
-# Licensed under the CANN Open Software License Agreement Version 2.0.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
 """CPU accuracy remains usable while restored NPU profiling fails closed."""
 
 from unittest.mock import Mock
@@ -49,7 +53,7 @@ def test_cpu_evaluator_checks_accuracy_with_default_restoration(
     config.enable_profiler = enable_profiler
     evaluator = Evaluator(config)
     profile = Mock(side_effect=AssertionError("CPU accuracy must not profile"))
-    monkeypatch.setattr(evaluator.perf_evaluator, "run_profiled", profile)
+    monkeypatch.setattr(evaluator.perf_evaluator, "run_profiled_call", profile)
     calls = []
 
     def candidate(x):
@@ -103,7 +107,7 @@ def test_npu_restored_protocol_failure_never_falls_back(
         metadata={"perf_integrity_failed": True},
     )
     profile = Mock(return_value=(None, failure))
-    monkeypatch.setattr(perf, "run_profiled", profile)
+    monkeypatch.setattr(perf, "run_profiled_call", profile)
     runner = OpRunner(device, perf)
     x = torch.ones(2)
     candidate = Mock(return_value=x + 1)

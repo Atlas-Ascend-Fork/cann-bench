@@ -918,6 +918,17 @@ class PerfEvaluator:
             from the final repeat-step iteration, and PerfResult holds parsed
             perf metrics or error state.
         """
+        return self.run_profiled_call(
+            case_id, func, args, kwargs, warmup=warmup, repeat=repeat,
+            inputs=inputs, use_input_pool=use_input_pool,
+            input_factory=input_factory, validator=validator,
+        )
+
+    def run_profiled_call(self, case_id: str, func: Callable, args: Tuple, kwargs: Dict[str, Any], *,
+                          warmup: int = None, repeat: int = None,
+                          inputs: List = None, use_input_pool: bool = False,
+                          input_factory=None, validator=None) -> Tuple[Any, PerfResult]:
+        """Profile a call whose operator arguments are bound separately from profiler options."""
         # F748: 移除设备锁（DeviceLock）
         # 原因：threading.Lock 只在进程内有效，多卡并行是多进程架构。
         # 设备隔离（ASCEND_RT_VISIBLE_DEVICES）已经从根本上解决了资源竞争。
@@ -929,10 +940,10 @@ class PerfEvaluator:
             )
         if input_factory is not None or validator is not None:
             raise PerfIntegrityError("performance hooks require perf_restore_inputs")
-        return self._run_profiled_impl(case_id, func, *args,
-                                       warmup=warmup, repeat=repeat,
-                                       inputs=inputs, use_input_pool=use_input_pool,
-                                       **kwargs)
+        return self._run_profiled_impl(
+            case_id, func, args, kwargs, warmup=warmup, repeat=repeat,
+            inputs=inputs, use_input_pool=use_input_pool,
+        )
 
     @staticmethod
     def _parse_restored_step(prof_files):
@@ -1128,10 +1139,9 @@ class PerfEvaluator:
                 shutil.rmtree(prof_dir, ignore_errors=True)
         return last_outputs, result
 
-    def _run_profiled_impl(self, case_id: str, func: Callable, *args,
+    def _run_profiled_impl(self, case_id: str, func: Callable, args: Tuple, kwargs: Dict[str, Any], *,
                           warmup: int = None, repeat: int = None,
-                          inputs: List = None, use_input_pool: bool = False,
-                          **kwargs) -> Tuple[Any, PerfResult]:
+                          inputs: List = None, use_input_pool: bool = False) -> Tuple[Any, PerfResult]:
         """Profile func with warmup + repeat steps, return (outputs, result).
 
         NPU path uses torch_npu.profiler (Level1/Level2)，解析 kernel_details.csv。
@@ -1140,7 +1150,7 @@ class PerfEvaluator:
         Args:
             case_id: case identifier (used in PerfResult and archive path).
             func: the callable under test.
-            *args, **kwargs: forwarded to func.
+            args, kwargs: forwarded to func.
             warmup: warmup steps (default: instance setting).
             repeat: measurement steps (default: instance setting).
             inputs: tensor list for InputPool rotation (prevents data-ptr

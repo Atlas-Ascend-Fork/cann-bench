@@ -100,7 +100,8 @@ class Config:
     # 防作弊：仅在**性能测量阶段**轮换输入地址（对实际调用的 args/kwargs 张量做 clone 池），
     # 有限池会绕回，不保证每步地址唯一或阻止所有结果缓存。
     # 只作用于 profiler 采集路径（性能阶段）；精度阶段（golden / AI 一次执行）不启用。
-    # 为 True 时 op_runner 以 use_input_pool=True 调 run_profiled。内存占用按 InputPool 上限裁剪。
+    # 为 True 时，逐用例测速以 use_input_pool=True 调用 run_profiled_call。
+    # 内存占用按 InputPool 上限裁剪。
     perf_rotate_inputs: bool = True
 
     # Restore inputs and retire invocation I/O by default. Each measured call

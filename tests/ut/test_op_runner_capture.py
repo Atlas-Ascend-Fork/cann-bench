@@ -1,5 +1,10 @@
 #!/usr/bin/python3
 # coding=utf-8
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
 
 """
 单元测试：op_runner 捕获算子输出功能
@@ -162,12 +167,12 @@ class TestOpRunnerProfilerPath:
         perf_evaluator = MagicMock()
         perf_evaluator.config.enable_profiler = True
 
-        # 模拟 run_profiled 返回 (None, perf_result_with_error)
+        # 模拟 run_profiled_call 返回 (None, perf_result_with_error)
         # 这模拟了算子在 profiler 中执行失败的情况
         perf_result = PerfResult(
             error_msg="call aclnnExp failed, detail:AclNN_Parameter_Error(EZ1001): Dtype not supported"
         )
-        perf_evaluator.run_profiled.return_value = (None, perf_result)
+        perf_evaluator.run_profiled_call.return_value = (None, perf_result)
         perf_evaluator.wait_all.return_value = None
 
         runner = OpRunner(device_manager, perf_evaluator)
