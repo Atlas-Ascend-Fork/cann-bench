@@ -405,7 +405,24 @@ class DataGenerator:
             tensor_f64 = (1.0 - rand_f64) * min_val + rand_f64 * max_val
         # clamp 确保值严格在 dtype 范围内，避免转换溢出
         tensor_f64 = torch.clamp(tensor_f64, dmin, dmax)
-        return tensor_f64.to(dtype)
+        tensor = tensor_f64.to(dtype)
+
+        # Casting may round a value to the adjacent representable number outside
+        # the requested interval. Move each rounded endpoint inward before clamping.
+        lower = torch.tensor(min_val, dtype=dtype)
+        upper = torch.tensor(max_val, dtype=dtype)
+        if float(lower.item()) < min_val:
+            lower = torch.nextafter(lower, torch.tensor(float("inf"), dtype=dtype))
+        if float(upper.item()) > max_val:
+            upper = torch.nextafter(upper, torch.tensor(float("-inf"), dtype=dtype))
+
+        lower_value = float(lower.item())
+        upper_value = float(upper.item())
+        if lower_value > upper_value:
+            raise ValueError(
+                f"value_range [{min_val}, {max_val}] has no values representable as {dtype}"
+            )
+        return torch.clamp(tensor, min=lower_value, max=upper_value)
 
     def _gen_float_normal(self, shape: List[int], dtype: torch.dtype,
                           min_val: float, max_val: float,
@@ -446,7 +463,22 @@ class DataGenerator:
         # 先夹回声明区间，再夹到 dtype 可表示范围，避免转换溢出
         tensor_f64 = torch.clamp(tensor_f64, min_val, max_val)
         tensor_f64 = torch.clamp(tensor_f64, finfo.min, finfo.max)
-        return tensor_f64.to(dtype)
+        tensor = tensor_f64.to(dtype)
+
+        # Keep normal samples inside the same representable value range as uniform samples.
+        lower = torch.tensor(min_val, dtype=dtype)
+        upper = torch.tensor(max_val, dtype=dtype)
+        if float(lower.item()) < min_val:
+            lower = torch.nextafter(lower, torch.tensor(float("inf"), dtype=dtype))
+        if float(upper.item()) > max_val:
+            upper = torch.nextafter(upper, torch.tensor(float("-inf"), dtype=dtype))
+        lower_value = float(lower.item())
+        upper_value = float(upper.item())
+        if lower_value > upper_value:
+            raise ValueError(
+                f"value_range [{min_val}, {max_val}] has no values representable as {dtype}"
+            )
+        return torch.clamp(tensor, min=lower_value, max=upper_value)
 
     def _gen_special(self, shape: List[int], dtype: torch.dtype, min_val: Any, max_val: Any,
                      generator: Optional[torch.Generator] = None) -> torch.Tensor:
