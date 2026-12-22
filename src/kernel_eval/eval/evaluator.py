@@ -68,6 +68,7 @@ from ..utils.param_builder import ParamBuilder
 from ..utils.tensor_utils import tensors_to_cpu, tensors_to_fp64_cpu
 from ..base.result import (
     FAILURE_TYPE_COMPILE_RUNTIME_ERROR,
+    FAILURE_TYPE_PRECISION_MISMATCH,
     FAILURE_TYPE_REFERENCE_INVALID,
     get_accuracy_failure_type,
 )
@@ -122,6 +123,44 @@ def _read_rss_mb() -> Optional[float]:
     except Exception:
         return None
     return None
+
+
+def _format_accuracy_failure_error_msg(accuracy_result) -> str:
+    """构建提交者可见的精度阶段失败信息。
+
+    结构性失败（CPU 分配 RuntimeError、shape/接口不匹配等，见
+    ``base/result.py::STRUCTURAL_FAILURE_MARKERS``）已被
+    ``get_accuracy_failure_type`` 归类为 compile/runtime error——评分侧据此
+    扣除 compile 分而非当作数值误差。展示侧必须与之保持一致：这类失败
+    不再冠以"精度不达标"前缀，否则提交者会看到
+    ``MERE=0.000000, MARE=0.000000`` 这类不可能为真的数值（issue #200）。
+    真正的数值精度分歧维持"精度不达标"前缀不变。
+    """
+    prefix = "精度不达标"
+    failure_type = get_accuracy_failure_type(accuracy_result)
+    if failure_type and failure_type != FAILURE_TYPE_PRECISION_MISMATCH:
+        prefix = "执行失败"
+    # 使用新的多输出格式显示失败原因
+    if hasattr(accuracy_result, 'format_all_outputs') and accuracy_result.output_results:
+        output_details = accuracy_result.format_all_outputs()
+        # 用 " | " 连接多输出摘要，保持单行便于 console 显示
+        output_details_single_line = output_details.replace('\n', ' | ')
+        return f"{prefix}: {output_details_single_line}"
+    # 兼容旧格式（从 metadata 获取 mere/mare）
+    metadata = accuracy_result.get_metadata()
+    mere = metadata.get('mere', 0.0)
+    mare = metadata.get('mare', 0.0)
+    threshold = getattr(accuracy_result, 'threshold', None)
+    mare_threshold = 10 * threshold if threshold and threshold > 0 else 0
+    fail_reasons = []
+    # 只有当 mare 或 threshold 非零时才判断相对误差超标
+    if mare > 0 and mare_threshold > 0 and mare >= mare_threshold:
+        fail_reasons.append(f"MARE({mare:.6e}) >= mare_threshold({mare_threshold:.6e})")
+    if threshold and threshold > 0 and mere >= threshold:
+        fail_reasons.append(f"MERE({mere:.6e}) >= threshold({threshold:.6e})")
+    if accuracy_result.error_msg:
+        fail_reasons.append(accuracy_result.error_msg)
+    return f"{prefix}: {', '.join(fail_reasons)}" if fail_reasons else prefix
 
 
 class _CaseMemoryMonitor:
@@ -795,46 +834,7 @@ class Evaluator:
                 error_msg = None
             else:
                 perf_result = None
-                # 使用新的多输出格式显示失败原因
-                if (
-                    hasattr(accuracy_result, "format_all_outputs")
-                    and accuracy_result.output_results
-                ):
-                    output_details = accuracy_result.format_all_outputs()
-                    # 用 " | " 连接多输出摘要，保持单行便于 console 显示
-                    output_details_single_line = output_details.replace("\n", " | ")
-                    error_msg = f"精度不达标: {output_details_single_line}"
-                else:
-                    # 兼容旧格式（从 metadata 获取 mere/mare）
-                    metadata = accuracy_result.get_metadata()
-                    mere = metadata.get("mere", 0.0)
-                    mare = metadata.get("mare", 0.0)
-                    mare_threshold = (
-                        10 * accuracy_result.threshold
-                        if accuracy_result.threshold and accuracy_result.threshold > 0
-                        else 0
-                    )
-                    fail_reasons = []
-                    # 只有当 mare 或 threshold 非零时才判断相对误差超标
-                    if mare > 0 and mare_threshold > 0 and mare >= mare_threshold:
-                        fail_reasons.append(
-                            f"MARE({mare:.6e}) >= mare_threshold({mare_threshold:.6e})"
-                        )
-                    if (
-                        accuracy_result.threshold
-                        and accuracy_result.threshold > 0
-                        and mere >= accuracy_result.threshold
-                    ):
-                        fail_reasons.append(
-                            f"MERE({mere:.6e}) >= threshold({accuracy_result.threshold:.6e})"
-                        )
-                    if accuracy_result.error_msg:
-                        fail_reasons.append(accuracy_result.error_msg)
-                    error_msg = (
-                        f"精度不达标: {', '.join(fail_reasons)}"
-                        if fail_reasons
-                        else "精度不达标"
-                    )
+                error_msg = _format_accuracy_failure_error_msg(accuracy_result)
 
             return EvalCaseResult(
                 case_id=case_id_str,
