@@ -23,6 +23,7 @@
 import math
 from typing import Any, List, Optional
 
+import numpy as np
 import torch
 
 from ..utils.dtype_mapper import str_to_torch_dtype, is_float_dtype, is_int_dtype, is_bool_dtype
@@ -124,6 +125,10 @@ class DataGenerator:
                 return self._gen_int64_inclusive_max(
                     shape, min_int, generator=generator
                 )
+            if dtype.lower() == "uint64" and max_int >= int64_max:
+                return self._gen_uint64_inclusive_range(
+                    shape, min_int, max_int, generator=generator
+                )
             # torch.randint 支持 generator 参数（generator=None 时等同默认 RNG），
             # 直接透传即可保证确定性，无需 rand 缩放
             return torch.randint(
@@ -210,6 +215,32 @@ class DataGenerator:
             if len(value_ranges) < num_inputs:
                 value_ranges = value_ranges + [value_ranges[-1]] * (num_inputs - len(value_ranges))
             return value_ranges
+
+    @staticmethod
+    def _gen_uint64_inclusive_range(
+        shape: List[int],
+        min_val: int,
+        max_val: int,
+        generator: Optional[torch.Generator] = None,
+    ) -> torch.Tensor:
+        """在需要无符号 64 位上界的闭区间内均匀生成 uint64。"""
+        seed = int(
+            torch.randint(
+                0,
+                (1 << 63) - 1,
+                (),
+                generator=generator,
+                dtype=torch.int64,
+            ).item()
+        )
+        values = np.random.default_rng(seed).integers(
+            min_val,
+            max_val,
+            size=tuple(shape),
+            dtype=np.uint64,
+            endpoint=True,
+        )
+        return torch.from_numpy(np.asarray(values, dtype=np.uint64))
 
     @staticmethod
     def _gen_int64_inclusive_max(
