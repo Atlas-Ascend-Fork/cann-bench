@@ -4,7 +4,7 @@
 
 ## 模型
 
-```
+```text
 t_hw = max(t_cube, t_vector, t_hbm_read, t_write)   [微秒]
 ```
 
@@ -59,7 +59,7 @@ t_hw = max(t_cube, t_vector, t_hbm_read, t_write)   [微秒]
 
 单一平铺目录，无子目录：
 
-```
+```text
 hap_thw_model/
 ├── README.md
 ├── hap_lib.py                             # 共享分量公式 + 汇总/收尾

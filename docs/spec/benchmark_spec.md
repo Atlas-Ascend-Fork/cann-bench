@@ -136,7 +136,7 @@
 
 本地评测默认按顺序执行编译、精度、性能三项评测，存在前置依赖关系。
 
-```
+```text
 ┌────────────┐      ┌────────────┐       ┌────────────┐
 │  编译评测   │────▶│  精度评测    │────▶│  性能评测   │
 └────────────┘      └────────────┘       └────────────┘
@@ -225,6 +225,7 @@
 - 量化融合：GroupedMatmulSwigluQuant
 
 **算子定义文件：** proto.yaml（顶层为 `operator:` 字典，字段约定详见 [docs/guide/contributing.md §1](../guide/contributing.md)）
+
 ```yaml
 # proto.yaml
 operator:
@@ -264,8 +265,10 @@ operator:
     - bfloat16
   schema: exp(Tensor x, float base, float scale, float shift) -> Tensor y
 ```
+
 > 算子自定义TorchAPI接口，需要与schema一致, lib空间统一为`cann_bench`
-```
+
+```python
 import cann_bench
 y = cann_bench.exp(x, -1.0, 1.0, 0.0)
 ```
@@ -286,7 +289,8 @@ y = cann_bench.exp(x, -1.0, 1.0, 0.0)
 常见网络Shape/网络Shape泛化
 
 **算子用例定义文件：** cases.csv
-```
+
+```csv
 operator,case_id,input_shape,dtype,attrs,value_range,note
 Exp,1,"[[1024, 1024]]",["float16"],"{""base"": -1.0, ""scale"": 1.0, ""shift"": 0.0}","[-1, 1]",float16-1M-对齐-对称小值域-base=-1
 Exp,2,"[[2048, 2048]]",["float32"],"{""base"": -1.0, ""scale"": 1.5, ""shift"": 0.0}","[-2, 2]",float32-4M-对齐-对称小值域-scale=1.5
@@ -299,6 +303,7 @@ Exp,2,"[[2048, 2048]]",["float32"],"{""base"": -1.0, ""scale"": 1.5, ""shift"": 
 根据proto.yaml中算子的定义，提供相应算子的Golden脚本
 
 实现方式：基于pytorch官方API
+
 ```python
 def exp(
     x: torch.Tensor,
@@ -327,6 +332,7 @@ def exp(
         y = torch.exp(temp * torch.log(torch.tensor(base, dtype=x.dtype, device=x.device)))
     return y
 ```
+
 ---
 
 ## 4. 评测层
@@ -411,7 +417,7 @@ $$
 
 **单算子综合评分** (bench.tex Eq. 4)：
 
-```
+```text
 EachOperatorScore = [ w_c · δ_compile/runtime + w_b · δ_all + Σ_i δ_precision,i · (w_f + w_p · score_i) / N ] · 100
 
 其中：
@@ -428,7 +434,7 @@ tasks 2.x 的权重为 (w_c, w_f, w_p, w_b) = (0.05, 0.20, 0.70, 0.05)（`2` 档
 
 **聚合规则** (bench.tex Eq. 5)：
 
-```
+```text
 Level-N 得分       = Σ_{op ∈ Level-N} EachOperatorScore
 benchmark 总分     = Σ_{所有算子} EachOperatorScore
                    = Level1 得分 + Level2 得分 + Level3 得分 + Level4 得分 + Level5 得分
@@ -497,7 +503,7 @@ benchmark 总分     = Σ_{所有算子} EachOperatorScore
 
 **判定流程：**
 
-```
+```text
 所有位置 → 计算整体相对误差 →
   若 MERE < threshold 且 MARE < mare_threshold → 通过 ✓
   若不通过 → 分析失败位置所属场景 →
@@ -660,7 +666,7 @@ evaluator 缺任一钩子时回退到 plain golden，未拆分的算子行为不
 
 **评测流程**：
 
-```
+```text
 精度通过 → NPU升频清cache → 预热执行 → 正式性能测试 → 解析trace → 计算统计结果 → 与基准对比
 ```
 

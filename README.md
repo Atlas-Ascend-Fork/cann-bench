@@ -1,5 +1,7 @@
 # CANN Bench: CANN 领域评测
 
+简体中文 | [English](./README_en.md)
+
 CANNBot 是 [CANN](https://hiascend.com/software/cann) 社区的 Infra 智能体层，用 Agent 完成 AscendC/PyPTO/TileLang/Triton 等各类语言的算子开发、模型迁移与推理优化，并延伸至图模式、Runtime 等更多 CANN 开发场景。
 
 本仓（cann-bench）是其评测仓；仓群还包括 [cannbot](https://gitcode.com/cann/cannbot)、[cannbot-skills](https://gitcode.com/cann/cannbot-skills)、[cannbot-knowledge](https://gitcode.com/cann/cannbot-knowledge)、[cannbot-dsl](https://gitcode.com/cann/cannbot-dsl)、[cannbot-sentry](https://gitcode.com/cann/cannbot-sentry) 等仓库，结构如下。
@@ -66,7 +68,7 @@ MC2 A5 的 950DT 有 300 条固定实测基线，950PR 有 180 条固定实测�
 > **HAP 是饱和型指标，不是加速比（speedup）。** 它衡量的是“候选 kernel 逼近硬件理论上界的程度”，而非“比 baseline 快多少倍”。当 baseline 本身很慢（$T_{\text{baseline}} \gg T_{\text{HW}}$）时，即使候选相对 baseline 有巨大的 speedup，HAP 也只会趋近于 1 附近而不会线性放大；只有 $T_{\text{cand}} < T_{\text{HW}}$（快于硬件理论上界）时 HAP 才会 > 1。
 >
 > **边界与异常取值。** 当锚点非法（$T_{\text{cand}} \le 0$ 或 $T_{\text{HW}} \le 0$），或分母 $(T_{\text{cand}}-T_{\text{HW}}) + (T_{\text{baseline}}-T_{\text{HW}}) \le 0$（罕见，例如 $T_{\text{baseline}} \approx T_{\text{HW}}$ 且 $T_{\text{cand}} < T_{\text{HW}}$）时，当前实现对该用例的 HAP 返回 `None`（该用例不计入性能项），**不会输出 $\pm\infty$ 或负分**。
-> ![HAP 示例曲线](docs/assets/perf_score.png)
+> ![HAP 示例曲线](docs/figures/perf_score.png)
 > **单算子综合评分** ：
 
 $$
@@ -82,7 +84,7 @@ $$
 
 ## 🔍 Directory Structure
 
-```
+```text
 cann-bench/
 ├── tasks/                  # 评测主集合（algo desc / golden / cases / proto）
 │   ├── level1/             # L1 基础算子（Elementwise / Activation）
@@ -159,6 +161,7 @@ cann-bench/
    git clone https://gitcode.com/cann/cann-bench.git
    cd cann-bench
    ```
+
 2. **安装依赖**
 
 - 确保已安装CANN开发环境（**9.1.0 及以上版本**，要求见上文"环境要求"）和TorchNpu扩展

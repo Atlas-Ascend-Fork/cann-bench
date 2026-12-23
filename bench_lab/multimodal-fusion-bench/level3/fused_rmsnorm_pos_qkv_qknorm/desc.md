@@ -8,7 +8,7 @@
 
 ### 计算流程
 
-```
+```text
 h = rmsnorm(x, gamma, eps) + pos_emb
 qkv = h @ Wqkv
 q, k, v = split(qkv, 3, dim=-1)

@@ -328,7 +328,7 @@
       "level": "L3",
       "path": "tasks/level3/embedding_hash_table_lookup_or_insert",
       "files_sha256": {
-        "desc.md": "312fb02e63c208ace987607108de99b1d319ba3b0fef041ced170b9bd73df891",
+        "desc.md": "6da8a7d5f4f29d2bb8a6b04641687c9a1b8b004cb0c8ff317d4fb53adef604b5",
         "proto.yaml": "aa9cbcd4a42b26edd0960ae38c59f47ff284ebd56b01120507c6cc2db899a206",
         "golden.py": "54a5473509b2be070507113a3d4decd313d642fed3f7d879f326d59537d2a512",
         "cases.yaml": "4e4be5947f81868f87d52a69e19c928b212588f21fa16737cc4a1b278fd70348",
@@ -376,7 +376,7 @@
       "level": "L3",
       "path": "tasks/level3/mhc_post_grad",
       "files_sha256": {
-        "desc.md": "416ac79d95604cd8ee0cd212f9c04f71dc63624e3ad6eb4f65d053ccfdc3f485",
+        "desc.md": "3d106f703df4b588de5bc3ffde9ad1223975f77759945858b827c65c7e840a26",
         "proto.yaml": "d68ab342b748245244b709554dfe67c1dee4239476c1208acde9c9d772659520",
         "golden.py": "95db1d0ae99738af3bb6569b0fa3a2dff1ba3cf838e6d6e017060e7e7b871dbc",
         "cases.yaml": "67ff2704ab190b4f6924c6d5e93a02f099c7fb9f7b38c180b05ff5e0d57e918c",
@@ -640,7 +640,7 @@
       "level": "L4",
       "path": "tasks/level4/lstm",
       "files_sha256": {
-        "desc.md": "c437683298fac495dec82d02624a5c4a3298cdd4d6ebb97e9e6c235a508b046e",
+        "desc.md": "bfc6860bf1e670a8dd7bad64bad561496e092cf88b648aec3c15ae71eb1255ee",
         "proto.yaml": "2247281b063725b5b1d24cb2b87b1cef2618a25f06db1cc41865ea2e113f375f",
         "golden.py": "909434597ffd91708a7316017eaa1203ca0e6f72babb3dcc717409b2c05ab0b2",
         "cases.yaml": "d79c03ce5fafd6e4ecf41d15213be81b5e79a3af287433786572da34cfc6e357",
@@ -664,7 +664,7 @@
       "level": "L4",
       "path": "tasks/level4/mla_prolog",
       "files_sha256": {
-        "desc.md": "e42972c74e24fa323780dd0c0eb2e01ea1bfc99e304b51bac9a394c93eba4549",
+        "desc.md": "e4e3b75a33ff0c837394c5e6b4294b3daadd209e6774d2d33f4cfebac99051ab",
         "proto.yaml": "c8828221bb9a56ae25e674b3a7d4ad358c06c376a48649bb1fe60efbe3787d27",
         "golden.py": "52bc6db86d69ef42b8815adc21f337270b8c09f2558b92d24da88c5169dac18d",
         "cases.yaml": "bbb78a052868aea37693f16774699a5b92dbe6e572880faeb14dbc213710b1c7",

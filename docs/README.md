@@ -1,5 +1,7 @@
 # CANN 算子代码生成评测文档
 
+简体中文 | [English](./README_en.md)
+
 **文档版本：参见 [changelog](changelog.md)**
 
 本目录包含算子代码生成评测体系的完整文档，按主题分类组织。

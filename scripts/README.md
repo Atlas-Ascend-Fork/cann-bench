@@ -1,10 +1,12 @@
 # Scripts
 
+简体中文 | [English](./README_en.md)
+
 本目录包含评测工程运行脚本和工具脚本。
 
 **目录结构**：
 
-```
+```text
 scripts/
 ├── run_evaluation.sh        # AI算子源码评测（完整流程：编译→安装→评测）
 ├── run_auto_pipeline.sh     # auto_pipeline 的 python -m 包装入口

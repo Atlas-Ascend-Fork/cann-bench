@@ -25,7 +25,7 @@
 
 PA_NZ 场景下，对于每个 token $i$，根据 slotMapping 索引将 key[i] 和 value[i] 写入 FRACTAL_NZ 格式的 cache 对应位置。
 
-```
+```text
 key:       [batch * seq_len, num_head, k_head_size]
 value:     [batch * seq_len, num_head, v_head_size]
 keyCache:  [num_blocks, num_head * k_head_size // last_dim_k, block_size, last_dim_k]

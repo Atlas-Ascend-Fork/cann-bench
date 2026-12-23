@@ -26,7 +26,7 @@
 
 ### 1.2 报告生成架构
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                           评测数据层                                         │
 │  ┌─────────────────────────────────────────────────────────────────────┐    │
@@ -74,7 +74,7 @@
 
 HTML 报告由静态模板片段与动态数据拼接生成，避免整个报告在代码中硬编码 HTML 结构：
 
-```
+```text
 tasks/description.html        ← 静态模板 (CSS + Header + Abstract + Section 1)
     │
     │  render_html_report()
@@ -103,13 +103,15 @@ eval_YYYYMMDD_HHMMSS.html    ← 完整 HTML 报告
 两种方式生成报告：
 
 **方式一：评测运行时自动生成（`run_evaluation.sh`）**
-```
+
+```text
 ./scripts/run_evaluation.sh --source-dir examples/aclnn_launch_example
 → reports/cann/eval_xxx.{json,md,html}（三份同时输出）
 ```
 
 **方式二：从已有 JSON 重新生成（`gen_report.sh`）**
-```
+
+```text
 ./scripts/utils/gen_report.sh reports/cann/eval_xxx.json
 → reports/cann/eval_xxx.html（独立生成，不重新评测）
 
@@ -215,7 +217,7 @@ eval_YYYYMMDD_HHMMSS.html    ← 完整 HTML 报告
 
 ### 4.1 `setup_info.py` — 配置信息采集
 
-```
+```text
 ┌─────────────────────────────────────────┐
 │  collect_setup_info(config) → Dict      │
 ├─────────────────────────────────────────┤
@@ -255,7 +257,7 @@ eval_YYYYMMDD_HHMMSS.html    ← 完整 HTML 报告
 
 核心函数 `render_html_report(report, setup_info, index_path)`：
 
-```
+```text
 render_html_report()
 │
 ├── 1. 读取 tasks/description.html（CSS + Header + Abstract + Section 1）
@@ -326,7 +328,7 @@ class Config:
 
 ## 5. 数据流
 
-```
+```text
 评测运行
     │
     ├── Evaluator 执行算子评测

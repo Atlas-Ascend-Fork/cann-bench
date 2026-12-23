@@ -191,7 +191,7 @@ CANN-Bench 当前评测集包含 **53 个算子**，分布在 4 个难度层级�
 
 当前 15 个算子覆盖 15 种范式，但**随机写（scatter-write）范式**缺失。写入模式光谱不完整：
 
-```
+```text
 sequential → strided → sorted partial → random index-driven  ← 缺失
 (softmax输出)  (transpose)  (top_k)          (?)
 ```
@@ -397,7 +397,7 @@ sequential → strided → sorted partial → random index-driven  ← 缺失
 
 ### 6.1 量化通路对照
 
-```
+```text
 QuantMatmul(L3, INT8 Cube核) ↔ GroupedMatmul(L3, float Cube核)
 QuantMatmul(L3) → DequantSwigluQuant(L3)
 ```
@@ -410,7 +410,7 @@ QuantMatmul(L3) → DequantSwigluQuant(L3)
 
 ### 6.2 融合收益对照
 
-```
+```text
 RmsNorm(L2, 单步归一化) ↔ AddRmsNormDynamicQuant(L3, 三域融合)
 ```
 
@@ -422,7 +422,7 @@ RmsNorm(L2, 单步归一化) ↔ AddRmsNormDynamicQuant(L3, 三域融合)
 
 ### 6.3 MLA 流管线
 
-```
+```text
 MlaProlog(L4, 前处理) ↔ MLA(L4, 注意力计算)
 ```
 
@@ -436,7 +436,7 @@ MlaProlog(L4, 前处理) ↔ MLA(L4, 注意力计算)
 
 ### 6.4 写模式光谱
 
-```
+```text
 Sequential → Strided → Sorted Partial → Random Index-driven
 (softmax输出)  (transpose)  (top_k)        (scatter)
 ```
@@ -450,7 +450,7 @@ Sequential → Strided → Sorted Partial → Random Index-driven
 
 ### 6.5 访存读写闭环
 
-```
+```text
 Gather(L2, 随机读) ↔ Scatter(L2, 随机写)
 DMA scatter-read ↔ DMA scatter-write
 ```
@@ -466,7 +466,7 @@ DMA scatter-read ↔ DMA scatter-write
 
 ### 6.6 归约依赖光谱
 
-```
+```text
 Broadcast依赖 → Prefix-scan依赖
 (rms_norm)       (cummin)
 ```

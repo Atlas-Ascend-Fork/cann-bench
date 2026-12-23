@@ -11,7 +11,7 @@ FusedConvSigmoid 是一个融合算子，将2D卷积操作与sigmoid激活函数
 
 ### 数学公式
 
-```
+```text
 y = σ(x * filter + bias)
 ```
 

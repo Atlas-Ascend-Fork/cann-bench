@@ -13,13 +13,13 @@
 
 给定输入 `x`，group 划分由 `group_list` 决定：
 
-```
+```text
 group i 的行的范围：[group_list[i-1], group_list[i])，其中 group_list[-1] 定义为 0
 ```
 
 对每个 block：
 
-```
+```text
 input_max = max(|x[block_rows, block_cols]|)
 scale = min(input_max / FP_MAX, 1 / min_scale)
 y = cast(input / scale)

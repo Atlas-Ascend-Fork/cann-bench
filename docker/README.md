@@ -1,8 +1,10 @@
 # `cann-bench` 镜像
 
+简体中文 | [English](./README_en.md)
+
 三个镜像,一条继承链。绝大多数人只需要 **`eval/`**。
 
-```
+```text
 base/  (cann-toolkit-base)          环境底座: CANN toolkit + torch/torch_npu, 0 ops, 自己不评测
   └── eval/  (cann-bench-eval)      评测器: 烘入 kernel_eval + tasks/, docker run 即跑评测
 dev/   (cann-bench:cann9.1.0-*)     AscendHub 全量 CANN 的交互/CI 调试镜像 (独立血统)

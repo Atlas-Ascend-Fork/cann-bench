@@ -8,7 +8,7 @@
 
 ## 1. Architecture Overview
 
-```
+```text
 +--------------------------------------------------------------------+
 |                        CLI / YAML Config                           |
 +-------------------+--------------------------------+---------------+
@@ -171,7 +171,7 @@ All 4 combinations are **fully implemented**.
 
 ### 7.1 kernel_eval Eval Layer
 
-```
+```text
 Evaluator (orchestrator)
  +-- OpRunner
  |    +-- PerfEvaluator
@@ -193,7 +193,7 @@ Evaluator (orchestrator)
 
 ### 7.2 auto_pipeline Layer
 
-```
+```text
 BenchmarkPipeline (orchestrator)
  +-- CannBenchClient (case loading)
  |    +-- build_case_material -> PromptBuilder (cann/stanford)
@@ -210,7 +210,7 @@ BenchmarkPipeline (orchestrator)
 
 ### 7.3 Cross-Domain Data Flow
 
-```
+```text
 YAML Config
   |
   v

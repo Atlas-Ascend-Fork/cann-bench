@@ -54,7 +54,7 @@
 
 ## 3. 整体架构
 
-```
+```text
 scripts/collect_baseline.py
 ┌─────────────────────┐    ┌─────────────────────────────────────────┐
 │ ref_registry.py     │    │ src/kernel_eval/                       │
@@ -471,7 +471,7 @@ def collect_op(self, op_path: str, cases_filter: set = None):
 
 输出表格，类似 inner 的 `level{N}_baseline_compare.txt`：
 
-```
+```text
 op                               cid  baseline_us  t_hw_us  elapsed_us  elapsed/base  k/call  kernels
 -----------------------------------------------------------------------------------------------
 cummin                            1     33429.0      1.09     33430.5      1.00x       2  cummin_custom×1+Cast×1
@@ -572,7 +572,7 @@ inner refs 的 REGISTRY 覆盖情况：
 
 ## 7. 目录布局
 
-```
+```text
 scripts/
 ├── collect_baseline.py          # 主脚本（本次新增）
 ├── baseline/                    # refs 迁移目录（从 inner 复制而来）

@@ -9,6 +9,7 @@
 ### 示例
 
 假设 `proto.yaml` 定义：
+
 ```yaml
 inputs:
 - name: x                 # 必需
@@ -20,6 +21,7 @@ inputs:
 ```
 
 **正确写法**（省略 h0）：
+
 ```yaml
 input_shape:
 - [10, 4, 64]      # x
@@ -31,6 +33,7 @@ input_shape:
 ```
 
 **错误写法**（跳过 h0）：
+
 ```yaml
 input_shape:
 - [10, 4, 64]      # x

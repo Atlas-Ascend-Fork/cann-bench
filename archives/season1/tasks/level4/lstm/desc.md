@@ -100,7 +100,7 @@ LSTM 有 4 个门（i, f, g, o），每个门都需要独立的权重矩阵。�
 
 **排列顺序：**
 
-```
+```text
 [weight_ih_l0, weight_ih_l0_reverse, weight_ih_l1, weight_ih_l1_reverse, ...]  (bidirectional=true)
 [weight_ih_l0, weight_ih_l1, ...]  (bidirectional=false)
 ```

@@ -97,7 +97,7 @@ docker run --rm --privileged --ipc=host \
 
 ### entrypoint 契约
 
-```
+```bash
 docker run <image> [源码目录] [选项]
 ```
 

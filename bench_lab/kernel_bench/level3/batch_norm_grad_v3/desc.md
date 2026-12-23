@@ -20,7 +20,7 @@ BatchNormGradV3 是 BatchNorm 前向算子的反向传播算子，用于计算�
 
 当 `is_training=true` 时：
 
-```
+```text
 denominator = sqrt(saveVar + epsilon)
 gradInput = weight / (n * denominator) * (n * gradOut - sum(gradOut) - (x - saveMean) / denominator * sum(gradOut * (x - saveMean) / denominator))
 gradWeight = sum(gradOut * (x - saveMean)) / denominator
@@ -29,7 +29,7 @@ gradBias = sum(gradOut)
 
 当 `is_training=false` 时：
 
-```
+```text
 denominator = sqrt(runningVar + epsilon)
 gradInput = gradOut * weight / denominator
 gradWeight = sum(gradOut * (x - runningMean)) / denominator
@@ -128,13 +128,13 @@ cann_bench.batch_norm_grad_v3(
 
 1. 平均相对误差（MERE）：
 
-   ```
+   ```text
    MERE = avg(abs(actual - golden) / (abs(golden) + 1e-7))
    ```
 
 2. 最大相对误差（MARE）：
 
-   ```
+   ```text
    MARE = max(abs(actual - golden) / (abs(golden) + 1e-7))
    ```
 

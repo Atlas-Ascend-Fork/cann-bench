@@ -26,7 +26,7 @@
 
 对每个类别 `c`，先判断它是否被 `ignore_index` 忽略，再乘上 `weight[c]`：
 
-```
+```text
 valid[c] = 1  如果 c != ignore_index
 valid[c] = 0  如果 c == ignore_index
 w[c] = weight[c] * valid[c]
@@ -36,7 +36,7 @@ w[c] = weight[c] * valid[c]
 
 对 `target` 中第 `n` 个位置，取出它的类别索引 `y[n]` 和对应权重 `w[y[n]]`：
 
-```
+```text
 loss[n] = - w[y[n]] * x[n, y[n]]
 ```
 
@@ -45,7 +45,7 @@ loss[n] = - w[y[n]] * x[n, y[n]]
 
 此时输出 `out` 就是所有 `loss[n]` 按 `target` 形状排列的张量：
 
-```
+```text
 out = [loss[0], loss[1], ..., loss[N-1]]
 ```
 
@@ -55,7 +55,7 @@ out = [loss[0], loss[1], ..., loss[N-1]]
 
 先计算有效权重之和：
 
-```
+```text
 total_weight = sum( w[y[n]] for n in range(N) )
 ```
 
@@ -144,13 +144,13 @@ cann_bench.nll_loss(Tensor input, Tensor target, Tensor weight, str reduction="m
 
 1. 平均相对误差（MERE）：采样点中相对误差平均值
 
-```
+```text
 MERE = avg(abs(actual - golden) / (abs(golden) + 1e-7))
 ```
 
 2. 最大相对误差（MARE）：采样点中相对误差最大值
 
-```
+```text
 MARE = max(abs(actual - golden) / (abs(golden) + 1e-7))
 ```
 
@@ -275,7 +275,7 @@ loss = cann_bench.nll_loss(x, target, weight, reduction="none", ignore_index=-10
 
 ### 与 CrossEntropyLoss 的关系
 
-```
+```text
 CrossEntropyLoss(input, target) = NLLLoss(log_softmax(input, dim=1), target)
 ```
 

@@ -17,7 +17,7 @@
 
 给定输入 `x1, x2, gamma, beta`：
 
-```
+```text
 x = x1 + x2
 rstd = rsqrt(mean(x^2, axis=-1, keepdim=True) + epsilon)
 y = x * rstd * gamma + beta
@@ -33,7 +33,7 @@ Dynamic MX Quantization 核心步骤：
 
 公式写法（使用 floor/ceil 函数）：
 
-```
+```text
 abs_max = max(|y[block]|)
 share_exp = floor(log2(abs_max + FP32_MIN_NORMAL * (abs_max == 0))) - ele_emax
 quant = clamp(round((y / 2^share_exp) / 2^private_exp) * 2^private_exp, -max_norm, max_norm)

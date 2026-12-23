@@ -71,6 +71,7 @@ docker build --network=host \
 设置该参数后，镜像 smoke 会实际 JIT 编译并运行 Triton vector add，而不只是检查 import。
 
 也可配置代理:
+
 ```bash
 docker build --network=host \
     --build-arg HTTP_PROXY --build-arg HTTPS_PROXY \

@@ -13,14 +13,14 @@ ResizeNearestNeighborV2Grad 是 ResizeNearestNeighborV2 的反向传播算子，
 
 正向 ResizeNearestNeighborV2 将输入图像从空间尺寸 `(H_in, W_in)` 缩放至 `(H_out, W_out)`，每个输出像素复制自某个输入像素：
 
-```
+```text
 scaleH = H_in / H_out
 scaleW = W_in / W_out
 ```
 
 默认情况（`align_corners=false, half_pixel_centers=false`）：
 
-```
+```text
 h_src = min(floor(h_out * scaleH), H_in - 1)
 w_src = min(floor(w_out * scaleW), W_in - 1)
 ```
@@ -29,7 +29,7 @@ w_src = min(floor(w_out * scaleW), W_in - 1)
 
 反向时，输出梯度 `grads(N, C, H_out, W_out)` 按照正向的最近邻映射反向散射：
 
-```
+```text
 y(N, C, h_src, w_src) += grads(N, C, h_out, w_out)
 ```
 
@@ -46,7 +46,7 @@ y(N, C, h_src, w_src) += grads(N, C, h_out, w_out)
 
 ### 算子原型
 
-```
+```python
 resize_nearest_neighbor_v2_grad(Tensor grads, Tensor size, bool half_pixel_centers=false, float[] scales=[0.0, 0.0]) -> Tensor y
 ```
 

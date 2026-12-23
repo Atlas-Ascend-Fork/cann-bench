@@ -188,10 +188,12 @@ source "${CANN_BENCH_VENDOR_DIR}/bin/set_env.bash"
 | `--build-timeout <seconds>` | 构建超时，正整数秒；CLI > CANN_BENCH_BUILD_TIMEOUT_SEC > 默认 | 600 |
 
 > shell 已支持 `--reports-dir`、`--eval-seed`、`--input-dist` 和 `--build-timeout`。需要 `--op-timeout-sec` / `--no-iterative-compile` / `--eval-code` 等其他选项时可直调 CLI：
+>
 > ```bash
 > PYTHONPATH=src python -m kernel_eval.cli eval --source-dir /path/to/ai_ops \
 >     --op-timeout-sec 480
 > ```
+>
 > 当前参数以 `bash scripts/run_evaluation.sh --help` 和 `PYTHONPATH=src python -m kernel_eval.cli eval --help` 为准；设计文档中的参数表是设计时快照。
 
 ## Golden 自验证

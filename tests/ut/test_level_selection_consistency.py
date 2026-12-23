@@ -153,6 +153,23 @@ class TestStLevelListIsSingleSourced:
         assert set(levels) == on_disk
 
 
+class TestStChangeSelection:
+    @pytest.mark.parametrize(
+        ("paths", "expected"),
+        [
+            (["tasks/level1/exp/desc.md", "tasks/level1/exp/example.PNG"], ""),
+            (["tasks/level1/exp/golden.py", "README.MD", "docs/figures/demo.png"], "level1:Exp"),
+            (
+                ["tasks/level1/exp/desc_en.md", "tasks/level1/swi_glu/golden.py", "pyproject.toml"],
+                "level1:SwiGlu or level2:Cummin",
+            ),
+        ],
+    )
+    def test_docs_do_not_affect_operator_selection(self, paths, expected):
+        select = _import_harness("select_from_changes")
+        assert select.selector(paths) == expected
+
+
 class TestGoldenCandidateToleratesATrimmedTree:
     """`build_golden_candidate` 的 tasks_dir 可以与 LEVELS 的来源不是同一棵树."""
 

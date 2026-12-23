@@ -21,7 +21,7 @@ MaxPool3dGradWithArgmax 是 3D 最大池化前向算子的反向传播算子，�
 
 对于每个输出位置 `(n, c, d_o, h_o, w_o)`，在输入上以 `(d_o, h_o, w_o)` 对应的池化窗口取最大值，正向同时记录窗口内最大值的局部索引 `idx`。反向传播时，将 `grad[n, c, d_o, h_o, w_o]` 加到输入梯度 `y` 的对应坐标上：
 
-```
+```text
 window = x[n, c, d_o*sD:d_o*sD+kD, h_o*sH:h_o*sH+kH, w_o*sW:w_o*sW+kW]   (考虑 padding/dilation)
 y[n, c, flat_idx_to_dhw(idx)] += grad[n, c, d_o, h_o, w_o]
 ```
@@ -115,13 +115,13 @@ cann_bench.max_pool3d_grad_with_argmax(
 
 1. 平均相对误差（MERE）：
 
-   ```
+   ```text
    MERE = avg(abs(actual - golden) / (abs(golden) + 1e-7))
    ```
 
 2. 最大相对误差（MARE）：
 
-   ```
+   ```text
    MARE = max(abs(actual - golden) / (abs(golden) + 1e-7))
    ```
 

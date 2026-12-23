@@ -6,7 +6,7 @@
 
 ## 目录结构
 
-```
+```text
 examples/tasks/
 ├── level1/                  # L1 基础算子
 │   └── sqrt/                # Sqrt 算子（单输入 Elementwise）

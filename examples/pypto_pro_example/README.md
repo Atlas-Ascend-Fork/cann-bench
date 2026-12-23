@@ -6,7 +6,7 @@
 
 ## 目录结构
 
-```
+```text
 pypto_pro_example/
 ├── cann_bench/                         # Python 包
 │   ├── __init__.py                     # 顶层 thin forwarder（聚合所有算子入口）
@@ -89,7 +89,7 @@ python -m pip install -r examples/pypto_pro_example/requirements.txt
 
 ### 评测流程
 
-```
+```text
 ./scripts/run_evaluation.sh examples/pypto_pro_example
   │  → python -m kernel_eval.staged_eval --source-dir examples/pypto_pro_example ...
   │
@@ -134,7 +134,7 @@ PYTHONPATH=src python -m kernel_eval.cli eval \
 
 ## 调用链
 
-```
+```text
 cann_bench/__init__.py
   → cann_bench.<op>  (子包)
     → <op>/__init__.py

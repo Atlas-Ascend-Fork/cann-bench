@@ -169,7 +169,7 @@ operator:
 
 格式：
 
-```
+```python
 op_name(Tensor input1, Tensor input2, attr1 type1, attr2 type2, ...) -> Tensor output
 ```
 
@@ -182,7 +182,7 @@ op_name(Tensor input1, Tensor input2, attr1 type1, attr2 type2, ...) -> Tensor o
 
 示例：
 
-```
+```python
 conv_2d(Tensor x, Tensor filter, Tensor bias, int[] strides, int[] pads, int[] dilations=[1,1], int groups=1) -> Tensor y
 ```
 

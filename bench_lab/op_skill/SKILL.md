@@ -11,7 +11,7 @@ description: 判定算子开发难度等级（L1-L4）。输入算子 task 文�
 
 ## 1. 判定流程
 
-```
+```text
 读取 task 目录下的 proto.yaml + golden.py
   ↓
 提取特征（计算模式、输入数量、golden 行数、有无 matmul/conv、有无循环等）
@@ -111,7 +111,7 @@ description: 判定算子开发难度等级（L1-L4）。输入算子 task 文�
 
 给定 task 目录路径，执行以下检查：
 
-```
+```text
 1. 读取 proto.yaml → 获取 category、inputs/outputs 数量、attrs
 2. 读取 golden.py → 统计行数、检查是否有 matmul/conv/reduction/循环
 3. 读取 cases.yaml → 检查 dtype 覆盖、input_shape 维度

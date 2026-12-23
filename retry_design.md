@@ -20,7 +20,8 @@
 - 剩余健康的case打包成一个TaskUnit继续执行
 
 **工作流程**：
-```
+
+```text
 初始:    TaskUnit(用例1-10, Card0) → 用例6卡死
          成功: 1-5, 失败: 6-10
 
@@ -38,7 +39,8 @@
 **问题**：task.device_id是逻辑索引（0, 1, 2...），直接写入`ASCEND_RT_VISIBLE_DEVICES`会导致受限可见性场景下指向错卡。
 
 **场景示例**：
-```
+
+```text
 父进程: ASCEND_RT_VISIBLE_DEVICES=6,7
 task.device_id=0 （逻辑索引）
 
@@ -52,6 +54,7 @@ task.device_id=0 （逻辑索引）
 - 子进程使用物理设备号，确保运行在正确的卡上
 
 **实现**：
+
 ```python
 # 解析父进程可见设备: "6,7" → ['6', '7']
 visible_tokens = _visible_device_tokens_from_env(env)
@@ -76,6 +79,7 @@ class ProcessConfig:
 ```
 
 **使用示例**：
+
 ```python
 # 默认配置（推荐）
 config = ProcessConfig(max_retries=1)
@@ -115,6 +119,7 @@ class TaskUnit:
 ## 核心逻辑
 
 ### 设备可见性映射
+
 ```python
 def _visible_device_tokens_from_env(env):
     """解析父进程可见的物理设备列表"""
@@ -134,6 +139,7 @@ def _physical_device_token_for_task(task, env):
 ```
 
 ### 重试逻辑
+
 ```python
 # 1. 维护case失败计数
 case_failure_count: Dict[str, int] = defaultdict(int)
@@ -163,6 +169,7 @@ if should_retry and failed_cases:
 ```
 
 ### _select_device_for_retry()
+
 ```python
 def _select_device_for_retry(original_device, excluded_devices, healthy_cards):
     """选择设备，优先选择未失败的卡"""
@@ -172,7 +179,7 @@ def _select_device_for_retry(original_device, excluded_devices, healthy_cards):
 
 ## 日志输出
 
-```
+```text
 [INFO] 重试策略: 最大重试 1 次 (timeout=True, oom=True, failure=True)
 
 [WARN] TaskUnit attention@Card2 超时 (600s)

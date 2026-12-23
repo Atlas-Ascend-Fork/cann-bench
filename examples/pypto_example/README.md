@@ -4,7 +4,7 @@
 
 ## 目录结构
 
-```
+```text
 pypto_example/
 ├── cann_bench/                 # Python包
 │   ├── __init__.py             # 顶层 thin forwarder（聚合所有算子入口）
@@ -76,7 +76,7 @@ PYTHONPATH=src python -m kernel_eval.cli eval \
 
 ### 评测流程
 
-```
+```text
 python -m kernel_eval.cli eval --source-dir examples/pypto_example
   │
   ├─ build.sh → cann_bench-1.0.0-py3-none-any.whl
@@ -96,7 +96,7 @@ python -m kernel_eval.cli eval --source-dir examples/pypto_example
 
 ## 调用链
 
-```
+```text
 cann_bench/__init__.py
   → swi_glu() thin forwarder        # 入口
   → swi_glu/__init__.py             # from .dispatcher import swi_glu

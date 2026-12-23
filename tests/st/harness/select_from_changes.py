@@ -1,12 +1,12 @@
 """把 PR 改动文件列表映射成 pytest -k 表达式,供 run_st.sh 按改动范围选 op。
 
-把改动分成两类:tasks/levelN/<op>/ 下的(→ 该 op,读 proto.yaml 取真名)与其余「tasks 外」
-改动(框架 / 文档 / tasks/metadata / CI 脚本等,可能影响任意算子)。据此:
+先忽略 .md 和 .png,再把其余改动分成两类:tasks/levelN/<op>/ 下的(→ 该 op,读 proto.yaml
+取真名)与其余「tasks 外」改动(框架 / tasks/metadata / CI 脚本等,可能影响任意算子)。据此:
   - 仅 tasks 算子改动        → 相应算子(-k "levelN:Name or ...");
   - 仅 tasks 外改动          → 默认组(返回空 → run_st.sh 退回 conftest 的默认冒烟 Cummin);
   - tasks 与 tasks 外都有    → 相应算子 ∪ 默认组(在 -k 里追加 DEFAULT_GROUP);
   - 无任何可识别算子         → 空(默认组)。
-(清单不存在的情形由 run_st.sh 处理:WARN + 默认组,与上面区分。)
+(清单不存在的情形由 run_st.sh 报错处理,与上面区分。)
 
 用 level 前缀 + 真名,避免跨 level / 大小写子串误命中。
 
@@ -53,9 +53,11 @@ def selector(changed_paths: list[str]) -> str:
     ops: list[str] = []
     has_nontask = False
     for path in changed_paths:
+        if path.lower().endswith((".md", ".png")):
+            continue
         m = _TASK_RE.search(path.replace("\\", "/"))
         if not m:
-            has_nontask = True          # 框架/文档/metadata 等:可能影响任意算子
+            has_nontask = True          # 框架/metadata 等:可能影响任意算子
             continue
         tok = _op_token(m.group(1), m.group(2))
         if tok and tok not in ops:

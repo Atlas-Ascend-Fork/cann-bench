@@ -194,7 +194,7 @@ $$
 
 精度对比的最终通过条件为三个维度全部通过：
 
-```
+```text
 passed = normal_passed && small_value_passed && cancel_passed
 ```
 
@@ -206,7 +206,7 @@ passed = normal_passed && small_value_passed && cancel_passed
 
 ### 5.2 处理流程
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                      精度对比流程                            │
 ├─────────────────────────────────────────────────────────────┤
@@ -230,7 +230,7 @@ passed = normal_passed && small_value_passed && cancel_passed
 
 ### 6.1 文件结构
 
-```
+```text
 src/kernel_eval/
 ├── utils/
 │   ├── compare.py            # 精度对比核心实现

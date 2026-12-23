@@ -4,7 +4,7 @@
 
 ## 目录结构
 
-```
+```text
 aclnn_launch_example/
 ├── cann_bench/         # Python包
 ├── cmake/              # 公共CMake配置(不感知算子)
@@ -92,6 +92,7 @@ mkdir -p mul/op_plugin
 #### 2.1 op_host目录
 
 **op_host/mul_def.cpp** - 算子定义：
+
 ```cpp
 #include "register/op_def_registry.h"
 
@@ -106,6 +107,7 @@ OP_DEF(Mul)
 ```
 
 **op_host/arch22/mul_tiling.cpp** - Tiling实现：
+
 ```cpp
 #include "register/op_def_registry.h"
 #include "../../op_kernel/arch22/mul_tiling_data.h"
@@ -119,6 +121,7 @@ IMPL_OP_OPTILING(Mul).Tiling(MulTilingFunc).TilingParse<MulCompileInfo>(TilingPa
 #### 2.2 op_kernel/arch22目录
 
 **mul_tiling_data.h** - Tiling数据结构：
+
 ```cpp
 struct MulTilingData {
     int64_t totalNum;
@@ -128,11 +131,13 @@ struct MulTilingData {
 ```
 
 **mul_tiling_key.h** - Tiling Key定义：
+
 ```cpp
 // 定义kernel选择Key
 ```
 
 **mul.h** - Kernel头文件：
+
 ```cpp
 #include "kernel_operator.h"
 #include "mul_tiling_data.h"
@@ -148,12 +153,14 @@ class Mul {
 #### 2.3 op_api目录
 
 **op_api/aclnn_mul.cpp** - L2 API：
+
 ```cpp
 #include "aclnn_mul.h"
 // aclnnMulGetWorkspaceSize, aclnnMul 实现
 ```
 
 **op_api/mul.cpp** - L0 API：
+
 ```cpp
 #include "mul.h"
 namespace l0op {
@@ -164,6 +171,7 @@ const aclTensor* Mul(const aclTensor* x1, const aclTensor* x2, aclOpExecutor* ex
 #### 2.4 op_plugin目录
 
 **op_plugin/mul_plugin.cpp** - Python bindings：
+
 ```cpp
 #include <torch/library.h>
 #include "torch_npu/csrc/core/npu/NPUStream.h"
@@ -186,6 +194,7 @@ TORCH_LIBRARY_FRAGMENT(cann_bench, m) {
 ### 第四步：编写算子CMakeLists.txt
 
 **csrc/ops/mul/CMakeLists.txt**：
+
 ```cmake
 # ----------------------------------------------------------------------------------------------------------
 # Copyright (c) 2025 Huawei Technologies Co., Ltd.
@@ -268,6 +277,7 @@ endforeach()
 ### 公共CMakeLists.txt不感知算子
 
 顶层 `CMakeLists.txt` 仅使用全局变量：
+
 ```cmake
 # 使用注册的源文件构建
 npu_op_code_gen(SRC ${ALL_HOST_OPS_SRCS} ...)

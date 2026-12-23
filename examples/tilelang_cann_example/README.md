@@ -4,7 +4,7 @@
 
 ## 目录结构
 
-```
+```text
 tilelang_cann_example/
 ├── cann_bench/                 # Python包
 │   ├── __init__.py             # 导出所有算子接口
@@ -52,6 +52,7 @@ export PYTHONPATH=/path/to/tilelang-ascend:$PYTHONPATH
 环境要求（TileLang-Ascend 官方文档）：CANN ≥ 8.3.RC1，torch-npu ≥ 2.6.0.RC1。
 
 2. 安装 cann-bench 依赖：
+
 ```bash
 pip install -r requirements.txt
 ```
@@ -275,7 +276,7 @@ y = cann_bench.gelu(x)
 
 ## 评测流程
 
-```
+```text
 run_evaluation.sh --source-dir examples/tilelang_cann_example
   │
   ├─ build.sh → cann_bench-1.0.0.whl

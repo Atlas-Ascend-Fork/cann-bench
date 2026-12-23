@@ -83,7 +83,7 @@ GRU 有 3 个门（z, r, n），每个门都需要独立的权重矩阵。权重
 
 **排列顺序：**
 
-```
+```text
 [weight_ih_l0, weight_ih_l0_reverse, weight_ih_l1, weight_ih_l1_reverse, ...]  (bidirectional=true)
 [weight_ih_l0, weight_ih_l1, ...]  (bidirectional=false)
 ```

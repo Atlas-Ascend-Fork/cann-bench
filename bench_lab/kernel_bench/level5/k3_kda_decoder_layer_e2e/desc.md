@@ -56,7 +56,7 @@ token 链与两个子层全局传播）；④ 整层融合跨度（32 输入 / 1
 **A1 AttnRes 混合与快照**（对齐 `modeling_kimi_linear._apply_attn_res`）。对每个
 token，令 `V = [r_1, …, r_NB, x] ∈ R^{(NB+1)×H}`（快照与当前载体拼接）：
 
-```
+```text
 V̂_i   = V_i · rsqrt(mean(V_i²) + ε)                    （逐向量 RMS 归一化）
 s_i   = Σ_H V̂_i ⊙ (γ_res ⊙ w_res)                      （本分支 γ_res=attnres_attn_norm_w，w_res=attnres_attn_proj_w）
 p     = softmax(s)
@@ -70,7 +70,7 @@ x_mix = Σ_i p_i · V_i                                   （加权的是未归�
 
 **A2~A5 KDA 注意力**（对齐 `fla/layers/kda.py` 与 `fused_recurrent_kda` kernel 内公式）：
 
-```
+```text
 h        = RMSNorm(x_mix; rms_in_w)
 [q|k|v]  = SiLU(CausalConv1dUpdate(h·[Wq|Wk|Wv], conv_state))    # 逐通道宽 W 因果卷积，带状态
 f        = (h·Wf1)·Wf2 + dt_bias                                 # 衰减门低秩两级（f_a/f_b，无 bias），[HV, Kd]
@@ -96,7 +96,7 @@ pre-conv 输入（旧在前），只随有效 token 推进。
 
 **LatentMoE 子层（M1~M6）**，对每个 token：
 
-```
+```text
 M1  m  = AttnResMix(x2, R_out)                      # 公式同 A1；分支参数换为
     h2 = RMSNorm(m; post_attn_norm_w, ε)            # attnres_mlp_norm_w / attnres_mlp_proj_w；
                                                     # R_out 为本层更新后的快照序列（快照层为 NB+1 份）

@@ -18,7 +18,7 @@ Yuv420ToRgb：YUV420 平面（I420/YU12）→ RGB 交错图像颜色变换，标
 
 **输入平面布局**：输入是单个 `[3H/2, W]` uint8 紧凑缓冲（与 OpenCV 的 I420 单 Mat 表示一致）：
 
-```
+```text
 Y 平面: 字节偏移 [0, H*W)
 U 平面: 字节偏移 [H*W, H*W + H*W/4)
 V 平面: 字节偏移 [H*W + H*W/4, 3*H*W/2)
@@ -31,7 +31,7 @@ V 平面: 字节偏移 [H*W + H*W/4, 3*H*W/2)
 
 **换算公式**（BT.601 limited range，整数定点；中间量 int32 即可，峰值约 5.1e8 < 2^31）：
 
-```
+```text
 y00 = max(0, Y - 16) * 1220542
 R = clip((y00 + 2^19 + 1673527 * (V - 128)) >> 20, 0, 255)
 G = clip((y00 + 2^19 - 852492 * (V - 128) - 409993 * (U - 128)) >> 20, 0, 255)
@@ -52,7 +52,7 @@ B = clip((y00 + 2^19 + 2116026 * (U - 128)) >> 20, 0, 255)
 
 ### 算子原型
 
-```
+```cpp
 REG_OP(Yuv420ToRgb)
 .INPUT(x, TensorType({ DT_UINT8 }))
 .OUTPUT(y, TensorType({ DT_UINT8 }))
@@ -61,7 +61,7 @@ REG_OP(Yuv420ToRgb)
 
 ### 接口签名
 
-```
+```python
 signature: yuv420_to_rgb(x: Tensor[3H/2, W], uint8) -> Tensor[H, W, 3], uint8 (RGB 交错)
 ```
 
@@ -129,7 +129,7 @@ inputs:
 
 ### TilingData 契约
 
-```
+```text
 size_bytes: 20
 
 struct Yuv420ToRgbTilingData {

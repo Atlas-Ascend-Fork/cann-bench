@@ -30,7 +30,7 @@ ResizeBilinear：单通道 2D uint8 双线性缩放，标杆为 OpenCV
    （本 spec 的约束已排除恒等，列出仅为完整性。）
 2. **精确 2x 双维下采样**（`H == 2*out_h` 且 `W == 2*out_w`）→ 2x2 盒式平均：
 
-   ```
+   ```text
    y = (a + b + c + d + 2) >> 2
    ```
 
@@ -45,7 +45,7 @@ ResizeBilinear：单通道 2D uint8 双线性缩放，标杆为 OpenCV
 
 **坐标**（水平，`d = 0..outW-1`；垂直同，`d = 0..outH-1`）：
 
-```
+```text
 scale = in / out                     （double 除法）
 fx = float32((d + 0.5) * scale - 0.5) （double 算完再截断到 f32）
 sx = floor(fx)；frac = fx - sx        （f32 运算，frac ∈ [0, 1)）
@@ -53,14 +53,14 @@ sx = floor(fx)；frac = fx - sx        （f32 运算，frac ∈ [0, 1)）
 
 设备端等价（已验证与 double→f32 管线逐位一致，推荐整数形式）：
 
-```
+```text
 N = (2d + 1) * in - out；D = 2 * out（均 int32，N 可为负）
 fx = float32(N / D)                  （单次 f32 除法）
 ```
 
 **权重**（11 位定点，half-even 舍入）：
 
-```
+```text
 w0 = rint((1.0f - frac) * 2048)；w1 = rint(frac * 2048)
 ```
 
@@ -68,7 +68,7 @@ w0 = rint((1.0f - frac) * 2048)；w1 = rint(frac * 2048)
 
 **水平轴边缘**（与垂直轴不对称，是逐字节一致的魔鬼细节）：
 
-```
+```text
 sx < 0        → sx = 0，权重强制 (2048, 0)（左缘 replicate）
 sx >= inW - 1 → sx = inW - 1，权重强制 (2048, 0)（右缘 replicate）
 ```
@@ -76,7 +76,7 @@ sx >= inW - 1 → sx = inW - 1，权重强制 (2048, 0)（右缘 replicate）
 **垂直轴【不做】上述权重清零**：`sy` 保留原值（可为 -1 或 outH-1），权重按原始 `frac`
 计算，行号裁剪：
 
-```
+```text
 r0 = clip(sy, 0, inH - 1)；r1 = clip(sy + 1, 0, inH - 1)
 ```
 
@@ -86,14 +86,14 @@ r0 = clip(sy, 0, inH - 1)；r1 = clip(sy + 1, 0, inH - 1)
 
 水平 pass（对 r0/r1 两行，精确整数，无舍入）：
 
-```
+```text
 Hr[dx] = S_r[sx[dx]] * w0[dx] + S_r[sx[dx]+1] * w1[dx]
 ```
 
 垂直 pass（融合舍入；`>>4` 先截断低 4 位是 INTER_LINEAR 与 INTER_LINEAR_EXACT 差异的根源，
 不可省略/不可改舍入）：
 
-```
+```text
 y = ((b0 * (H0 >> 4)) >> 16 + (b1 * (H1 >> 4)) >> 16 + 2) >> 2
 ```
 
@@ -103,7 +103,7 @@ y = ((b0 * (H0 >> 4)) >> 16 + (b1 * (H1 >> 4)) >> 16 + 2) >> 2
 
 ### 算子原型
 
-```
+```cpp
 REG_OP(ResizeBilinear)
 .INPUT(x, TensorType({ DT_UINT8 }))
 .REQUIRED_ATTR(out_h, AttrValue::INT)
@@ -114,7 +114,7 @@ REG_OP(ResizeBilinear)
 
 ### 接口签名
 
-```
+```python
 signature: resize_bilinear(x: Tensor[H, W], uint8, out_h: int, out_w: int) -> Tensor[out_h, out_w], uint8
 ```
 
@@ -183,7 +183,7 @@ inputs:
 
 ### TilingData 契约
 
-```
+```text
 size_bytes: 20
 
 struct ResizeBilinearTilingData {

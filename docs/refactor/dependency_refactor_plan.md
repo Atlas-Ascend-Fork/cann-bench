@@ -29,7 +29,7 @@
 
 ## 二、重构后目录结构
 
-```
+```text
 src/kernel_eval/
 ├── base/                       #【新增】所有基类集中
 │   ├── __init__.py             # 导出所有基类
@@ -214,7 +214,7 @@ BenchRegistry.register('cann', BenchConfig(
 
 ## 四、修正后依赖关系图
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                    benches/                                  │
 │  benches/cann.py──→ 注册特化类到 Registry                     │

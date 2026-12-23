@@ -4,7 +4,7 @@
 
 ## 目录结构
 
-```
+```text
 examples/stanfordbench_example/
 ├── ReLU/
 │   ├── ai_op.py        # AI 算子实现（Triton）
@@ -32,7 +32,7 @@ AI 算子文件 (`ai_op.py`) 需要满足以下要求：
 
 ## 评测流程
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │  1. 加载 StanfordBench Golden (bench_lab/stanford_bench/KernelBench)      │
 │     - get_inputs(): 生成测试输入                             │
@@ -80,7 +80,7 @@ AI 算子文件 (`ai_op.py`) 需要满足以下要求：
 
 ## 示例输出
 
-```
+```text
 [Process 0] [1/1] level1/19_ReLU_1: ✅ (3.08μs) MARE=0.000000, max_diff=0.000000
 
 ============================================================

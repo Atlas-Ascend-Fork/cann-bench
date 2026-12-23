@@ -9,7 +9,7 @@ FusedConvTanh 是一个融合算子，将2D卷积操作与tanh激活函数融合
 
 ### 数学公式
 
-```
+```text
 y = tanh(x * filter + bias)
 ```
 

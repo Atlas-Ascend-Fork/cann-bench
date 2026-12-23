@@ -15,7 +15,7 @@ cann-bench 支持接入其他评测体系。本文档介绍如何接入自定义
 
 ## 架构层次
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │  BenchRegistry Layer（评测集配置）                            │
 │  ├─ BenchConfig（统一配置）                                   │
@@ -54,7 +54,7 @@ cann-bench 支持接入其他评测体系。本文档介绍如何接入自定义
 
 ## 目录结构
 
-```
+```text
 src/kernel_eval/
 ├── base/                  # 基类层
 │   ├── models.py          # TaskSpec, CaseSpec, InputSpec, OutputSpec, SolutionSpec
@@ -1195,7 +1195,7 @@ class DtypeAwareChecker(CorrectnessChecker):
 
 ### 概念说明
 
-Pass@k：在 n 次尝试中，至少有 k 次成功的概率估计。
+Pass@k：从 n 次尝试中不放回地抽取 k 次，至少有一次成功的概率估计。
 
 公式：`Pass@k = 1 - C(n-c, k) / C(n, k)`，其中 c 为成功次数。
 
@@ -1213,7 +1213,7 @@ class PassAtKScoringScheme(ScoringScheme):
         
         Args:
             results: 每次尝试的成功/失败列表
-            k: 需要至少成功的次数
+            k: 不放回抽取的尝试次数
             
         Returns:
             Pass@k 概率估计 [0, 1]

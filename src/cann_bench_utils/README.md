@@ -83,7 +83,7 @@ def _is_warmup_kernel(op_type: str, input_shapes: str = None) -> bool:
 
 ## Directory Structure
 
-```
+```text
 src/cann_bench_utils/
 ├── csrc/
 │   ├── extension.cpp                      # Python extension entry

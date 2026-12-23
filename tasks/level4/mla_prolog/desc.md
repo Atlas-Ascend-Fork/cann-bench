@@ -48,7 +48,7 @@ $$
 
 ### 计算步骤（含数据流）
 
-```
+```text
 === Query Path ===
 1. c_q_raw = token_x @ W_DQ                           # 参考: BF16输入升FP32，结果保留FP32
 2. c_q = RMSNorm(c_q_raw, γ_cq, ε_cq)                 # 参考: FP32→FP32
@@ -142,7 +142,7 @@ cann_bench.mla_prolog(Tensor token_x, Tensor w_dq, Tensor w_uq_qr, Tensor w_uk, 
 
 ## 4. 计算流程
 
-```
+```text
 输入: token_x [B, S, He], 权重矩阵, RMSNorm 参数, RoPE sin/cos 表
 
 === Phase 1 — Query 下投影与归一化 ===

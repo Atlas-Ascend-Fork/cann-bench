@@ -79,7 +79,7 @@ $$
 
 ### V-cycle 递归
 
-```
+```text
 vcycle(u, f, h, levels_left):
     若 levels_left == 0:                          # 最粗层
         对 (u, f, h) 做 20 次红黑平滑，返回 u      # 以 20 次平滑代替直接解

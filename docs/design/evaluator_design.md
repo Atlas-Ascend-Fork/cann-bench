@@ -39,7 +39,7 @@
 
 本评测体系分为两个独立工程，通过whl包进行传递：
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                           AI自动生成工程                                     │
 │  参考 examples/fast_kernel_launch_example 结构                              │
@@ -194,7 +194,7 @@
 
 ### 2.1 工程架构
 
-```
+```text
 src/kernel_eval/
 ├── __init__.py              # 包入口，导出公共API + 版本号
 ├── cli.py                   # 命令行入口（eval/list/info/config/eval-child）
@@ -399,7 +399,7 @@ src/kernel_eval/
 
 ### 3.1 整体流程
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                           源码目录评测流程                                    │
 ├─────────────────────────────────────────────────────────────────────────────┤
@@ -429,7 +429,8 @@ src/kernel_eval/
 **Step 1: 扫描源码目录结构**
 
 检查源码目录是否存在以下结构：
-```
+
+```text
 source_dir/
 ├── build.sh          # 编译脚本（可选）
 ├── dist/             # 编译产物目录（可选）
@@ -469,6 +470,7 @@ source_dir/
 **Step 6: 扫描模块接口**
 
 导入cann_bench模块，扫描提供的算子接口：
+
 ```python
 # 优先从 torch.ops.cann_bench 加载，再尝试 cann_bench 模块
 import torch
@@ -538,9 +540,11 @@ if hasattr(torch.ops, 'cann_bench'):
 | `--perf-metric-strategy <name>` | 性能策略覆盖 | None | ✗ |
 
 **多卡并行判定**（`src/kernel_eval/cli.py`）：
+
 ```python
 use_multi_card = (device == 'npu' and device_id is None and not source_dir)
 ```
+
 即只要在 NPU 下不指定 `--device-id` 且不带 `--source-dir`，就走 `ProcessPoolCoordinator` 多卡并行模式。
 
 **eval-child 内部子命令**：仅供 ProcessPoolCoordinator 调用，接收 `--cases-file`（JSON 用例列表）和 `--output`（结果文件路径），在子进程中独立执行评测。
@@ -656,6 +660,7 @@ python -m kernel_eval.cli eval --operator Exp --perf-metric-strategy msprof_summ
 **原理**：使用 `torch.overrides.TorchFunctionMode`（PyTorch ≥1.11）拦截 `with` 块内的所有 torch 函数调用，判断是否为禁止的计算密集型 API。
 
 **禁止 API 集合**（BUILTIN_COMPUTE_OPS）：
+
 ```python
 BUILTIN_COMPUTE_OPS = {
     "torch.matmul", "torch.mm", "torch.bmm", "torch.einsum",
@@ -747,6 +752,7 @@ accuracy_result = checker.check(
 - `allclose`：torch.allclose 简化对比
 
 **compare_tensors 核心逻辑**：
+
 ```python
 def verify_accuracy(actual, golden, dtype):
     # 整数类型: 精确匹配
@@ -765,6 +771,7 @@ def verify_accuracy(actual, golden, dtype):
 ```
 
 **OutputResult 注册表反序列化**：
+
 ```python
 # 序列化时 OutputResult 子类自带 checker_name
 # 反序列化时通过注册表按 checker_name 查找子类
@@ -831,6 +838,7 @@ CSV 是唯一包含 Input Shapes 的数据源，warmup 过滤先从 CSV 提取 w
 **文件位置**：`tasks/metadata/<hardware>.json`
 
 **JSON 格式**（三级嵌套）：
+
 ```json
 {
   "_metadata": { "version": "0.2.0", "hardware": "910b2" },
@@ -850,6 +858,7 @@ CSV 是唯一包含 Input Shapes 的数据源，warmup 过滤先从 CSV 提取 w
 **多平台 fallback**：非默认平台文件缺失时，自动 fallback 到默认平台（910b2）数据，每个硬件只 warn 一次。
 
 **BaselineResolver 平台别名**：
+
 ```python
 PLATFORM_ALIAS = {
     "Ascend910B2": "910b2",  # 产品型号 → 逻辑名
@@ -868,6 +877,7 @@ PLATFORM_ALIAS = {
 - 主进程按算子维度聚合 case 结果 → EvalOperatorResult
 
 **配置**：
+
 ```python
 processes_per_card = 1      # 每卡并发进程数（profiler 开启时强制为 1）
 card_count = 8              # 8 张 NPU 卡
@@ -936,7 +946,7 @@ def _write_incremental_output(self, operator, rel_path, results, total_cases):
 
 #### 4.5.2 HTML 报告结构
 
-```
+```text
 Section 1: Abstract（从 description.html 读取）
 Section 2: Experiment Setup（setup_info 采集的 metadata + environment）
 Section 3: Results Analysis

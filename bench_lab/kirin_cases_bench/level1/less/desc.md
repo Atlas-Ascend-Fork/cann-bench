@@ -16,7 +16,7 @@ Less：逐元素“小于”比较，输出 bool。
 
 逐元素比较：
 
-```
+```text
 y[i] = (x1[i] < x2[i])
 ```
 
@@ -31,7 +31,7 @@ y[i] = (x1[i] < x2[i])
 
 ### 算子原型
 
-```
+```cpp
 REG_OP(Less)
 .INPUT(x1, TensorType({ DT_FLOAT 等 }))
 .INPUT(x2, TensorType({ DT_FLOAT 等 }))
@@ -41,7 +41,7 @@ REG_OP(Less)
 
 ### 接口签名
 
-```
+```python
 signature: less(x1: Tensor[..., float32/等], x2: Tensor[..., float32/等]) -> Tensor[..., bool]
 ```
 
@@ -116,7 +116,7 @@ inputs:
 
 ### TilingData 契约
 
-```
+```text
 size_bytes: 4
 
 struct LessTilingData {

@@ -12,7 +12,7 @@
 
 ## 目录结构
 
-```
+```text
 direct_launch_example/
 ├── cann_bench/         # Python包
 ├── cmake/              # 公共CMake配置(不感知算子)
@@ -267,6 +267,7 @@ TORCH_LIBRARY_IMPL(cann_bench, PrivateUse1, m)
 ### 第四步：编写算子CMakeLists.txt
 
 **csrc/ops/mul/CMakeLists.txt**：
+
 ```cmake
 # ----------------------------------------------------------------------------------------------------------
 # Copyright (c) 2025 Huawei Technologies Co., Ltd.
@@ -329,6 +330,7 @@ endforeach()
 ### 公共CMakeLists.txt不感知算子
 
 顶层 `CMakeLists.txt` 仅使用全局变量：
+
 ```cmake
 # Kernel编译(bisheng)
 set_source_files_properties(${ALL_KERNEL_SRCS} PROPERTIES COMPILE_FLAGS "--npu-arch=${BISHENG_NPU_ARCH} -xasc")
