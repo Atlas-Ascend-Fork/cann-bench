@@ -711,6 +711,63 @@ class TestBitExactFloat:
         result = compare_tensors(a, b, "float32", custom_thresholds=self.BIT_EXACT)
         assert result.passed is False
 
+    def test_explicit_zero_threshold_uses_bit_exact(self):
+        """显式 threshold=0 必须进入 bit-exact 路径，而不是被 dtype 默认阈值覆盖。"""
+        from kernel_eval.checkers.relative_error_checker import RelativeErrorChecker
+
+        golden = torch.tensor([1.0, 2.0, 3.0], dtype=torch.float32)
+        output = golden.clone()
+        output[1] = torch.nextafter(output[1], torch.tensor(100.0))
+
+        result = RelativeErrorChecker().check(
+            ai_outputs=output,
+            golden_outputs=golden,
+            dtype="float32",
+            threshold=0,
+        )
+
+        assert result.passed is False
+        assert result.threshold == 0
+        assert result.output_results[0].metadata["threshold"] == 0
+
+    def test_custom_threshold_still_overrides_explicit_threshold(self):
+        """custom_thresholds 的同 dtype 条目仍优先于调用方显式阈值。"""
+        golden = torch.tensor([1.0, 2.0, 3.0], dtype=torch.float32)
+        output = golden.clone()
+        output[1] = torch.nextafter(output[1], torch.tensor(100.0))
+
+        result = compare_tensors(
+            output,
+            golden,
+            "float32",
+            threshold=0,
+            custom_thresholds={"float32": 2**-13},
+        )
+
+        assert result.passed is True
+        assert result.output_results[0].metadata["threshold"] == 2**-13
+
+    def test_explicit_threshold_is_scoped_to_declared_dtype(self):
+        """显式 threshold 只作用于声明 dtype；其他输出保留各自 dtype 默认阈值。"""
+        from kernel_eval.utils.thresholds import get_threshold
+
+        float32 = torch.tensor([1.0, 2.0], dtype=torch.float32)
+        float16 = torch.tensor([1.0, 2.0], dtype=torch.float16)
+        int32 = torch.tensor([1, 2], dtype=torch.int32)
+
+        result = compare_tensors(
+            (float32.clone(), float16.clone(), int32.clone()),
+            (float32, float16, int32),
+            "float32",
+            threshold=2**-13,
+        )
+
+        thresholds = [r.metadata["threshold"] for r in result.output_results]
+        assert result.passed is True
+        assert thresholds == [2**-13, get_threshold("float16"), get_threshold("int32")]
+        assert get_threshold("float16") != 2**-13
+        assert get_threshold("int32") == 0
+
     def test_fp64_golden_against_target_dtype_output(self):
         for target_dtype, dtype_str in [
             (torch.bfloat16, "bfloat16"),

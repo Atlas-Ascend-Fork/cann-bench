@@ -1088,7 +1088,8 @@ def compare_tensors(
         output: 算子输出（单个张量或多张量）
         golden: Golden参考输出（单个张量或多张量），通常为 FP64 精度
         dtype: 数据类型字符串
-        threshold: 精度阈值（可选，默认根据dtype自动选择）
+        threshold: 精度阈值（可选，默认根据dtype自动选择；显式传入时仅作用于与声明 dtype 一致的输出，
+                   其他 dtype 输出仍使用各自默认阈值；custom_thresholds 中同 dtype 条目优先于显式值）
         native_output: 同精度参考输出（可选，用于正常值域三方比值及小值域/相消计数）
                        如果不提供，则使用 golden 截断到目标精度作为参考
         ignore_output_indices: 需要忽略对比的输出索引列表
@@ -1110,11 +1111,15 @@ def compare_tensors(
     if custom_thresholds is None:
         custom_thresholds = {}
 
+    explicit_threshold = threshold
+
     def _get_output_threshold(dtype_str: str) -> float:
-        """获取单个输出的阈值（优先自定义，其次默认）"""
+        """获取单个输出的阈值（优先自定义，其次声明 dtype 上的显式值，最后该输出 dtype 默认）"""
         dtype_lower = dtype_str.lower()
         if dtype_lower in custom_thresholds:
             return custom_thresholds[dtype_lower]
+        if explicit_threshold is not None and dtype_lower == str(dtype).lower():
+            return explicit_threshold
         return get_threshold(dtype_str)
 
     if threshold is None:
